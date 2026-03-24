@@ -1,0 +1,57 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Devis index{% endblock %}
+
+{% block content %}
+    <h1>Devis</h1>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Client</th>
+                <th>Date</th>
+                <th>Montant</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for devi in devis %}
+            {# compute subtotal and total similarly to show view #}
+            {% set subtotal = 0 %}
+            {% for l in devi.getTailler() %}
+                {% set h = l.getHauteur()|default(0) + 0 %}
+                {% set len = l.getLongeur()|default(0) + 0 %}
+                {% set unit = l.getHaie() ? (l.getHaie().getPrix()|default(0) + 0) : 0 %}
+                {% if h > 1.5 %}{% set mult = 1.5 %}{% else %}{% set mult = 1.0 %}{% endif %}
+                {% set line = (unit * len * mult) %}
+                {% set subtotal = subtotal + line %}
+            {% endfor %}
+            {% set discountRate = devi.getClient() and devi.getClient().getTypeClient() ? 0.10 : 0.0 %}
+            {% set discountAmount = subtotal * discountRate %}
+            {% set total = subtotal - discountAmount %}
+
+            <tr>
+                <td>
+                    {% if devi.getClient() %}
+                        {{ devi.getClient().getNom() }} {{ devi.getClient().getPrenom() }}
+                    {% else %}
+                        —
+                    {% endif %}
+                </td>
+                <td>{{ devi.getDate() }}</td>
+                <td>{{ total|number_format(2, ',', ' ') }} €</td>
+                <td>
+                    <a href="{{ path('app_devis_show', {'id': devi.id}) }}">show</a>
+                    <a href="{{ path('app_devis_edit', {'id': devi.id}) }}">edit</a>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="4">no records found</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_devis_new') }}">Create new</a>
+{% endblock %}

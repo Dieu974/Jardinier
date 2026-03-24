@@ -1,0 +1,52 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Devis #{{ devi.id }}{% endblock %}
+
+{% block content %}
+<div class="hero-card">
+    <h1>Devis #{{ devi.id }}</h1>
+    <p>Date : {{ devi.getDate() }}</p>
+
+    <h3>Client</h3>
+    {% if devi.getClient() %}
+        <p>{{ devi.getClient().getNom() }} {{ devi.getClient().getPrenom() }} ({{ devi.getClient().getTypeClient() ? 'Pro' : 'Particulier' }})</p>
+    {% endif %}
+
+    <h3>Lignes</h3>
+    {% set subtotal = 0 %}
+    <table class="table">
+        <thead>
+            <tr><th>Type</th><th>Hauteur</th><th>Longueur</th><th>Montant</th></tr>
+        </thead>
+        <tbody>
+        {% for l in devi.getTailler() %}
+            {% set h = l.getHauteur()|default(0) + 0 %}
+            {% set len = l.getLongeur()|default(0) + 0 %}
+            {% set unit = l.getHaie() ? (l.getHaie().getPrix()|default(0) + 0) : 0 %}
+            {# multiplier: si hauteur > 1.5m alors x1.5 sinon x1.0 #}
+            {% if h > 1.5 %}{% set mult = 1.5 %}{% else %}{% set mult = 1.0 %}{% endif %}
+            {% set line = (unit * len * mult) %}
+            {% set subtotal = subtotal + line %}
+            <tr>
+                <td>{{ l.getHaie() ? l.getHaie().getNom() : '—' }}</td>
+                <td>{{ h }}</td>
+                <td>{{ len }}</td>
+                <td>{{ line|number_format(2, ',', ' ') }} €</td>
+            </tr>
+        {% else %}
+            <tr><td colspan="4">Aucune ligne</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <hr class="divider" />
+    {% set discountRate = devi.getClient() and devi.getClient().getTypeClient() ? 0.10 : 0.0 %}
+    {% set discountAmount = subtotal * discountRate %}
+    {% set total = subtotal - discountAmount %}
+    <p><strong>Sous-total :</strong> {{ subtotal|number_format(2, ',', ' ') }} €</p>
+    <p><strong>Remise ({{ (discountRate * 100)|number_format(0) }}%) :</strong> -{{ discountAmount|number_format(2, ',', ' ') }} €</p>
+    <p><strong>Total :</strong> {{ total|number_format(2, ',', ' ') }} €</p>
+
+    <p><a href="{{ path('app_devis_index') }}" class="btn">Retour</a></p>
+</div>
+{% endblock %}

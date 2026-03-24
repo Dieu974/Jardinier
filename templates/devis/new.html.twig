@@ -1,0 +1,133 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouveau Devis{% endblock %}
+
+{% block content %}
+<div class="hero-card">
+    <h1>Créer un devis</h1>
+
+    {{ form_start(form) }}
+
+    {{ form_row(form.date) }}
+    {{ form_row(form.client) }}
+
+    <h3>Lignes</h3>
+    <div id="tailler_collection">
+        {% for child in form.tailler %}
+            <div class="card" data-index="{{ loop.index0 }}">
+                {{ form_row(child.hauteur) }}
+                {{ form_row(child.longeur) }}
+                {{ form_row(child.haie) }}
+                <button type="button" class="btn remove-line">Supprimer</button>
+            </div>
+        {% else %}
+            <p>Aucune ligne. Ajoutez-en une.</p>
+        {% endfor %}
+    </div>
+
+    <button type="button" id="add_line" class="btn">Ajouter une ligne</button>
+
+    <div id="price_preview" style="margin-top:1rem">
+        <p>Sous-total : <strong id="subtotal">0.00</strong> €</p>
+        <p>Remise : <strong id="discount">0.00</strong> €</p>
+        <p>Total : <strong id="total">0.00</strong> €</p>
+    </div>
+
+    <div style="margin-top:1rem">
+        <button class="btn primary">Enregistrer le devis</button>
+    </div>
+
+    {{ form_row(form._token) }}
+    {{ form_end(form, {'render_rest': false}) }}
+
+    {% set tailler_prototype = form_widget(form.tailler.vars.prototype) %}
+    <script>
+    (function(){
+        const collectionHolder = document.getElementById('tailler_collection');
+        const addButton = document.getElementById('add_line');
+        const subtotalEl = document.getElementById('subtotal');
+        const discountEl = document.getElementById('discount');
+        const totalEl = document.getElementById('total');
+        let index = collectionHolder.querySelectorAll('.card').length;
+
+        // get the prototype (rendered once, escaped for JS)
+        const prototype = "{{ tailler_prototype|e('js') }}";
+
+        function parseFloatOr0(v){ if(v===undefined||v===null) return 0; v = String(v).replace(',','.'); return parseFloat(v) || 0; }
+
+        function computeLine(card){
+            const hauteurInput = card.querySelector('input[name$="[hauteur]"]');
+            const longeurInput = card.querySelector('input[name$="[longeur]"]');
+            const haieSelect = card.querySelector('select[name$="[haie]"]');
+
+            const height = parseFloatOr0(hauteurInput?.value);
+            const length = parseFloatOr0(longeurInput?.value);
+            const unit = parseFloatOr0(haieSelect?.selectedOptions?.[0]?.dataset?.price);
+            const mult = height > 1.5 ? 1.5 : 1.0;
+            const lineTotal = unit * length * mult;
+
+            let linePriceEl = card.querySelector('.line-price');
+            if(!linePriceEl){
+                linePriceEl = document.createElement('div');
+                linePriceEl.className = 'line-price';
+                linePriceEl.style.fontWeight = 'bold';
+                card.appendChild(linePriceEl);
+            }
+            linePriceEl.textContent = lineTotal.toFixed(2) + ' €';
+            return lineTotal;
+        }
+
+        function computeTotals(){
+            let subtotal = 0;
+            collectionHolder.querySelectorAll('.card').forEach(card=>{
+                subtotal += computeLine(card);
+            });
+            const clientSel = document.querySelector('select[name$="[client]"]');
+            const pro = clientSel?.selectedOptions?.[0]?.dataset?.pro === '1';
+            const discount = pro ? subtotal * 0.10 : 0;
+            const total = subtotal - discount;
+            subtotalEl.textContent = subtotal.toFixed(2);
+            discountEl.textContent = discount.toFixed(2);
+            totalEl.textContent = total.toFixed(2);
+        }
+
+        function attachInputsEvents(root){
+            root.querySelectorAll('input[name$="[hauteur]"], input[name$="[longeur]"], select[name$="[haie]"]').forEach(el=>{
+                el.addEventListener('input', computeTotals);
+                el.addEventListener('change', computeTotals);
+            });
+        }
+
+        // initial attach
+        attachInputsEvents(collectionHolder);
+        const clientSelElem = document.querySelector('select[name$="[client]"]');
+        if(clientSelElem) clientSelElem.addEventListener('change', computeTotals);
+
+        addButton.addEventListener('click', function(){
+            const newForm = prototype.replace(/__name__/g, index);
+            const wrapper = document.createElement('div');
+            wrapper.className = 'card';
+            wrapper.setAttribute('data-index', index);
+            wrapper.innerHTML = newForm + '<button type="button" class="btn remove-line">Supprimer</button>';
+            collectionHolder.appendChild(wrapper);
+            attachInputsEvents(wrapper);
+            index++;
+            computeTotals();
+        });
+
+        document.addEventListener('click', function(e){
+            if(e.target && e.target.matches('.remove-line')){
+                const card = e.target.closest('.card');
+                if(card) { card.remove(); computeTotals(); }
+            }
+        });
+
+        // compute initially
+        computeTotals();
+
+    })();
+    </script>
+
+</div>
+{% endblock %}
+

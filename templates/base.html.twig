@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <title>{% block title %}Welcome!{% endblock %}</title>
+        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
+
+        {% block stylesheets %}
+            <link rel="stylesheet" href="{{ asset('css/gardener.css') }}">
+        {% endblock %}
+    </head>
+    <body class="text-content">
+        <div class="header text-content">
+          <div class="brand text-content">
+            <div class="logo text-content">J</div>
+            <div class="app-title text-content">Super Jardinier</div>
+          </div>
+            <nav class="nav">
+            <a href="{{ path('app_acceuil') }}">Accueil</a>
+            <a href="{{ path('app_devis_new') }}">Faire un devis</a>
+            <a href="{{ path('app_haie_index') }}">Types de haies</a>
+            <a href="{{ path('app_categorie_index') }}">Catégories</a>
+            <a href="{{ path('app_client_index') }}">Clients</a>
+            <a href="{{ path('app_devis_index') }}">Devis</a>
+            {% if app.user %}
+            <a href="{{ path('app_logout') }}">Logout</a>
+            {% else %}
+            <a href="{{ path('app_login') }}">Login</a>
+            {% endif %}
+            {% if app.user %}
+            <p>connecté {{ app.user.userIdentifier }}</p>
+        {% else %}
+            <p>Vous n'êtes pas connecté.</p>
+        {% endif %}
+          </nav>
+        </div>
+
+        <div class="container">
+            {% block content %}
+            {% endblock %}
+        </div>
+        <!-- décor kawaii : oursons & fleurs -->
+<div class="deco-bear b1" aria-hidden="true"></div>
+<div class="deco-bear b2" aria-hidden="true"></div>
+<div class="deco-flower f1" aria-hidden="true"></div>
+<div class="deco-flower f2" aria-hidden="true"></div>
+        <div class="flowers-floating" aria-hidden="true">
+  <div class="petal p1"></div>
+  <div class="petal p2"></div>
+  <div class="petal p3"></div>
+  <div class="petal p4"></div>
+</div>
+        <script>
+(function(){
+  const root = document.documentElement;
+  function onMove(e){
+    const w = innerWidth, h = innerHeight;
+    const x = (e.clientX ?? (e.touches && e.touches[0].clientX) ?? w/2) - w/2;
+    const y = (e.clientY ?? (e.touches && e.touches[0].clientY) ?? h/2) - h/2;
+    root.style.setProperty('--bg-x', 50 + (x/w)*6 + '%');
+    root.style.setProperty('--bg-y', 50 + (y/h)*5 + '%');
+    root.style.setProperty('--mx', (x/20)+'px');
+    root.style.setProperty('--my', (y/20)+'px');
+  }
+  window.addEventListener('mousemove', onMove, {passive:true});
+  window.addEventListener('touchmove', onMove, {passive:true});
+})();
+</script>
+    </body>
+</html>

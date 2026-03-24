@@ -1,0 +1,36 @@
+{% extends 'base.html.twig' %}
+{% block content %}
+    <form method="post" action="{{ path('app_devis')}}" style="max-width:720px;margin:1.5rem auto;padding:1.25rem;border-radius:10px;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,0.06);font-family:system-ui,Segoe UI,Roboto,Arial">
+        <h1 class="text-content" style="margin:0 0 .75rem 0;color:#2f8f44">Mesurer votre haie</h1>
+        <p class="text-content" style="margin:0 0 1rem 0;color:#444">Choisissez le type de haie puis indiquez la longueur et la largeur en mètres.</p>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:1rem;">
+            <label style="display:block;font-size:.9rem;color:#333;">
+                Type de haie
+                <select name="type" required style="width:100%;margin-top:.35rem;padding:.5rem;border:1px solid #e0e0e0;border-radius:8px;background:#fafafa">
+                    <option value="">-- Sélectionner --</option>
+                        {% for unehaie in mesHaies %}
+                            <option value={{unehaie.getNom()}}"> {{unehaie.getNom}}</option>
+                        {% endfor %}
+                    <option value="haie_mixte">Troè</option>
+                </select>
+            </label>
+
+            <label style="display:block;font-size:.9rem;color:#333;">
+                Hauteur (m)
+                <input type="number" name="hauteur" min="0.1" step="0.1" required placeholder="Ex : 10" style="width:100%;margin-top:.35rem;padding:.5rem;border:1px solid #e0e0e0;border-radius:8px;">
+            </label>
+
+            <label style="display:block;font-size:.9rem;color:#333;">
+                Largeur (m)
+                <input type="number" name="largeur" min="0.1" step="0.1" required placeholder="Ex : 0.8" style="width:100%;margin-top:.35rem;padding:.5rem;border:1px solid #e0e0e0;border-radius:8px;">
+            </label>
+
+            <div style="display:flex;align-items:flex-end;justify-content:flex-end;">
+                <button type="submit" style="padding:.6rem 1rem;border-radius:8px;background:#2f8f44;color:#fff;border:none;cursor:pointer;font-weight:600">
+                    Suite
+                </button>
+            </div>
+        </div>
+    </form>
+{%endblock%}
